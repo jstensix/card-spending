@@ -53,7 +53,7 @@ class CardDetailViewModelTest {
 
     @Test fun excludedItem_labelAndTotals() {
         val state = vm().state.await { it.items.size == 2 }
-        assertEquals("미인정 · 세금", state.labelOf(taxTxId))
+        assertEquals("미인정 · 세금·과태료", state.labelOf(taxTxId))
         assertEquals(60000L, state.payment)
         assertEquals(10000L, state.recognized)
     }
@@ -77,7 +77,7 @@ class CardDetailViewModelTest {
         runBlocking { viewModel.setRecognition(taxTxId, true) }
         viewModel.state.await { it.items.size == 2 && it.labelOf(taxTxId) == "직접 지정 · 인정" }
         runBlocking { viewModel.setRecognition(taxTxId, null) }
-        val state = viewModel.state.await { it.items.size == 2 && it.labelOf(taxTxId) == "미인정 · 세금" }
+        val state = viewModel.state.await { it.items.size == 2 && it.labelOf(taxTxId) == "미인정 · 세금·과태료" }
         assertEquals(10000L, state.recognized)
     }
 

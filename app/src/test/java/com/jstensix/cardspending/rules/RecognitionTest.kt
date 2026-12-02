@@ -26,6 +26,22 @@ class RecognitionTest {
         )
     }
 
+    @Test fun lotteLocalTaxAlert_notRecognized() {
+        assertEquals(
+            Recognition(false, RecognitionReason.Excluded(ExclusionItem.TAX)),
+            recognize(tx("지자체세입금(온라인)"), taxCard, null),
+        )
+    }
+
+    /** 건강보험 also contains 보험; the reason should name the narrower public-insurance item. */
+    @Test fun publicInsurance_reasonIsSocialInsurance() {
+        val card = taxCard.copy(exclusions = setOf(ExclusionItem.INSURANCE, ExclusionItem.SOCIAL_INSURANCE))
+        assertEquals(
+            Recognition(false, RecognitionReason.Excluded(ExclusionItem.SOCIAL_INSURANCE)),
+            recognize(tx("국민건강보험공단"), card, null),
+        )
+    }
+
     @Test fun noExclusions_recognized() {
         assertEquals(
             Recognition(true, RecognitionReason.Rule),
